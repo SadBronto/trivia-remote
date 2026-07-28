@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Trivia Remote Host</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body class="host-page">
+    <main class="host-shell">
+      <section class="host-hero">
+        <div class="brand-lockup">
+          <img src="/icon.svg" alt="" class="brand-icon">
+          <div>
+            <p>Trivia Remote</p>
+            <h1>Show Control</h1>
+          </div>
+        </div>
+        <button class="quit-link" id="quitApp" type="button">Quit</button>
+      </section>
+
+      <section class="host-board">
+        <div class="setup-column">
+          <div class="step-card is-active" id="sessionCard">
+            <div class="step-kicker">Step 1</div>
+            <h2>Pair Phone</h2>
+            <fieldset class="connection-mode" id="connectionMode">
+              <legend>Connection</legend>
+              <label class="mode-option">
+                <input type="radio" name="connectionMode" value="local" checked>
+                <span>
+                  <strong>Local Wi-Fi</strong>
+                  <small>Fastest. Use first when phone and computer are on the same Wi-Fi.</small>
+                </span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="connectionMode" value="relay">
+                <span>
+                  <strong>Cloudflare Backup</strong>
+                  <small>Use when venue Wi-Fi blocks pairing or the phone is on cellular.</small>
+                </span>
+              </label>
+            </fieldset>
+            <div class="connection-warning" id="localConnectionWarning">
+              <strong>Local Wi-Fi warning</strong>
+              <span>Some Wi-Fi networks, even secured ones, block device-to-device connections. If that happens, Local Wi-Fi will not work. We recommend setting up Cloudflare Backup just in case.</span>
+              <button class="inline-setup-action" id="openCloudSetup" type="button">Set Up Cloudflare Backup</button>
+            </div>
+            <fieldset class="profile-mode" id="profileMode">
+              <legend>Phone Layout</legend>
+              <label class="profile-option">
+                <input type="radio" name="remoteProfile" value="basic" checked>
+                <span>
+                  <strong>Basic Slideshow</strong>
+                  <small>Slides, volume, mute, and music controls.</small>
+                </span>
+              </label>
+              <label class="profile-option">
+                <input type="radio" name="remoteProfile" value="keyboard">
+                <span>
+                  <strong>Keyboard</strong>
+                  <small>QWERTY keys with media controls for general computer control.</small>
+                </span>
+              </label>
+              <label class="profile-option">
+                <input type="radio" name="remoteProfile" value="custom">
+                <span>
+                  <strong>Custom</strong>
+                  <small>Saved button layouts for shortcuts and show controls.</small>
+                </span>
+              </label>
+            </fieldset>
+            <button class="primary-action" id="createSession" type="button">Create Session</button>
+            <div class="pairing-area" id="sessionDetails" hidden>
+              <div class="qr-frame">
+                <img id="qrCode" alt="Phone pairing QR code">
+              </div>
+              <div class="pin-box">
+                <span>PIN</span>
+                <strong id="pinValue"></strong>
+              </div>
+              <p class="pairing-note">Local Wi-Fi may show a not-secure warning on your phone. Tap Continue to site. Cloudflare Backup uses HTTPS.</p>
+            </div>
+            <div class="custom-editor" id="customEditor" hidden>
+              <div class="custom-editor-head">
+                <label>
+                  <span>Saved Layout</span>
+                  <select id="customLayoutSelect"></select>
+                </label>
+                <div class="custom-editor-actions">
+                  <button class="secondary-action" id="newCustomLayout" type="button">New</button>
+                  <button class="secondary-action" id="saveCustomLayout" type="button">Save</button>
+                  <button class="secondary-action" id="deleteCustomLayout" type="button">Delete</button>
+                </div>
+              </div>
+              <div class="custom-editor-settings">
+                <label>
+                  <span>Name</span>
+                  <input id="customLayoutName" maxlength="36">
+                </label>
+                <label>
+                  <span>Columns</span>
+                  <select id="customCols">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3" selected>3</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Rows</span>
+                  <select id="customRows">
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4" selected>4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                  </select>
+                </label>
+              </div>
+              <div class="custom-button-editor" id="customButtonEditor"></div>
+            </div>
+          </div>
+
+          <div class="step-card" id="lockCard">
+            <div class="step-kicker">Step 2</div>
+            <h2>Lock Slides</h2>
+            <p class="step-note">Start the timer, click your slideshow window, and this app will keep sending slide commands there even if another tab is active.</p>
+            <p class="step-note platform-note">On Mac, copy Trivia Remote to Applications, then allow Accessibility control if macOS asks.</p>
+            <button class="secondary-action" id="lockWindow" type="button" disabled>Lock Slide Window</button>
+            <div class="countdown" id="lockCountdown" hidden>
+              <strong id="lockCountdownValue">4</strong>
+            </div>
+          </div>
+
+          <div class="side-guide" id="customGuide" hidden>
+            <h2>Custom Layout</h2>
+            <p>Each button has a phone label, a preset action, and a record option.</p>
+            <p>Use <strong>Select</strong> for common controls, or <strong>Record</strong> and press a key or shortcut on this computer.</p>
+            <p>Save stores the layout on this computer for the next show.</p>
+          </div>
+        </div>
+
+        <aside class="status-panel status-bar">
+          <div class="status-list">
+            <div class="status-item" id="appStatusItem">
+              <span>Connection</span>
+              <strong id="appStatus">Ready</strong>
+            </div>
+            <div class="status-item" id="helperStatusItem">
+              <span>Computers</span>
+              <strong id="helperStatus">Starting</strong>
+            </div>
+            <div class="status-item" id="remoteStatusItem">
+              <span>Phone</span>
+              <strong id="remoteStatus">Waiting</strong>
+            </div>
+            <div class="status-item" id="lockStatusItem">
+              <span>Slides</span>
+              <strong id="lockStatus">Not locked</strong>
+            </div>
+          </div>
+
+          <details class="troubleshooting">
+            <summary>Tools</summary>
+            <div class="helper-controls">
+              <button id="startHelper" type="button">Start Helper</button>
+              <button id="stopHelper" type="button">Stop Helper</button>
+            </div>
+            <div class="receiver-tools">
+              <h3>Multi-Device Control</h3>
+              <p>Start the show on your main device. On each extra device, open Trivia Remote and use Add This Device below.</p>
+            </div>
+            <div class="receiver-tools">
+              <h3>Share This Show</h3>
+              <p>For Cloudflare Backup, give the extra device this join code. For Local Wi-Fi, use Find Local Show or the manual details.</p>
+              <label class="copy-field">
+                <span>Cloudflare join code</span>
+                <input id="receiverShareJoinCode" readonly>
+              </label>
+              <label class="copy-field">
+                <span>Session server</span>
+                <input id="receiverShareServer" readonly>
+              </label>
+              <label class="copy-field">
+                <span>Session ID</span>
+                <input id="receiverShareSession" readonly>
+              </label>
+              <label class="copy-field">
+                <span>PIN</span>
+                <input id="receiverSharePin" readonly>
+              </label>
+              <div class="receiver-list" id="receiverList"></div>
+            </div>
+            <div class="receiver-tools">
+              <h3>Add This Device</h3>
+              <p>Use this on an extra device that should respond to the same phone remote.</p>
+              <div class="join-method">
+                <label class="copy-field">
+                  <span>Cloudflare join code</span>
+                  <input id="cloudJoinCode" placeholder="BLUE-LAMP-942301">
+                </label>
+                <button class="tool-action" id="joinByCode" type="button">Join with Code</button>
+              </div>
+              <div class="join-method">
+                <label class="copy-field">
+                  <span>Local Wi-Fi PIN</span>
+                  <input id="localFindPin" inputmode="numeric" maxlength="6">
+                </label>
+                <button class="tool-action" id="findLocalShow" type="button">Find Local Show</button>
+              </div>
+              <details class="manual-join-details" id="manualJoinDetails">
+                <summary>Manual local or relay details</summary>
+                <p>If automatic local search fails, enter the main device's server, session ID, and PIN.</p>
+                <label class="copy-field">
+                  <span>Session server</span>
+                  <input id="joinServerUrl" placeholder="http://192.168.1.114:5174">
+                </label>
+              <label class="copy-field">
+                <span>Session ID</span>
+                <input id="joinSessionId">
+              </label>
+              <label class="copy-field">
+                <span>PIN</span>
+                <input id="joinPin" inputmode="numeric" maxlength="6">
+              </label>
+              </details>
+              <button class="tool-action" id="joinReceiver" type="button">Join Manually</button>
+              <p class="receiver-result" id="joinReceiverStatus" aria-live="polite">Not joined.</p>
+            </div>
+            <label class="copy-field">
+              <span>Phone URL</span>
+              <input id="remoteUrl" readonly>
+            </label>
+            <label class="copy-field">
+              <span>Public relay URL</span>
+              <input id="relayUrl" placeholder="https://your-relay.example.com">
+            </label>
+            <button class="tool-action" id="openCloudSetupFromTools" type="button">Set Up Cloudflare Backup</button>
+            <label class="copy-field">
+              <span>Helper command</span>
+              <textarea id="helperCommand" readonly rows="3"></textarea>
+            </label>
+          </details>
+        </aside>
+      </section>
+    </main>
+
+    <dialog class="setup-dialog" id="cloudSetupDialog">
+      <div class="setup-dialog-shell">
+        <div class="setup-dialog-head">
+          <div>
+            <p>Cloudflare Backup</p>
+            <h2>Set Up Relay</h2>
+          </div>
+          <button class="dialog-close" id="closeCloudSetup" type="button" aria-label="Close">Close</button>
+        </div>
+
+        <div class="setup-step" data-setup-step="0">
+          <h3>First, name the backup relay.</h3>
+          <p>The relay is the small Cloudflare Worker that lets the phone and laptop talk when venue Wi-Fi blocks local connections.</p>
+          <label class="setup-field">
+            <span>Worker name</span>
+            <input id="setupWorkerName" value="trivia-remote-relay">
+          </label>
+        </div>
+
+        <div class="setup-step" data-setup-step="1" hidden>
+          <h3>Now deploy it.</h3>
+          <p>Sign in first if this computer has not used Cloudflare before. Then deploy the relay from inside Trivia Remote.</p>
+          <button class="secondary-action" id="runCloudLogin" type="button">Sign In to Cloudflare</button>
+          <button class="primary-action" id="runCloudDeploy" type="button">Deploy Cloudflare Backup</button>
+          <pre class="setup-output" id="setupDeployOutput">Ready to deploy.</pre>
+        </div>
+
+        <div class="setup-step" data-setup-step="2" hidden>
+          <h3>Test the relay URL.</h3>
+          <p>The app will fill this in if deploy returns a URL. If Cloudflare shows a different URL, paste it here.</p>
+          <label class="setup-field">
+            <span>Cloudflare relay URL</span>
+            <input id="setupRelayUrl" placeholder="https://your-relay.workers.dev">
+          </label>
+          <button class="secondary-action" id="testRelayUrl" type="button">Test Relay</button>
+          <p class="setup-result" id="setupRelayResult" aria-live="polite">Not tested yet.</p>
+        </div>
+
+        <div class="setup-step" data-setup-step="3" hidden>
+          <h3>Save and use Cloudflare Backup.</h3>
+          <p>Once the test passes, save the URL. Trivia Remote will use it whenever Cloudflare Backup is selected.</p>
+          <button class="primary-action" id="saveRelayFromSetup" type="button">Save Relay URL</button>
+        </div>
+
+        <div class="setup-dialog-actions">
+          <button class="secondary-action" id="setupPrevious" type="button">Previous</button>
+          <button class="primary-action" id="setupNext" type="button">Next</button>
+        </div>
+      </div>
+    </dialog>
+
+    <script src="/host.js"></script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+TRIVIA REMOTE V1.5 - HOST QUICK START
+
+1. Open Trivia Remote V1.5.exe.
+
+2. Start with Local Wi-Fi selected.
+
+3. Click Create Session.
+
+4. Scan the QR code with your phone.
+
+5. Enter the PIN shown on the computer.
+
+6. If the phone cannot connect, select Cloudflare Backup, click Create New QR, and scan again.
+
+7. Click Lock Slide Window.
+
+8. Click the Google Slides presentation window before the countdown finishes.
+
+9. Run trivia from your phone.
+
+10. When done, right-click the tray icon and choose Close, or click Quit in the app.
+
+If Windows asks about network access, allow it on private networks.
+
+Cloudflare Backup is for phone cellular data or venue Wi-Fi that blocks devices from seeing each other.
+
+Troubleshooting is inside the app. Most hosts should not need it.

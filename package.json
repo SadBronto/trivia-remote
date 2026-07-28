@@ -1,0 +1,79 @@
+{
+  "name": "trivia-remote",
+  "version": "2.4.0",
+  "private": true,
+  "type": "module",
+  "main": "src/electron-main.cjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "host": "node src/launch.js",
+    "app": "electron .",
+    "icons": "node scripts/generate-icons.mjs",
+    "build:win": "electron-builder --win portable",
+    "build:win:tmp": "npm run icons && electron-builder --win portable --config.directories.output=%TEMP%\\trivia-remote-dist",
+    "build:mac-helper": "node scripts/build-mac-helper.mjs",
+    "build:mac": "npm run icons && npm run build:mac-helper && electron-builder --mac dmg zip",
+    "cloudflare:dev": "npx wrangler dev --config cloudflare/wrangler.toml",
+    "cloudflare:deploy": "npx wrangler deploy --config cloudflare/wrangler.toml",
+    "helper": "node src/helper.js",
+    "package:windows": "powershell -ExecutionPolicy Bypass -File scripts/windows-package.ps1",
+    "check": "node --check src/server.js && node --check src/helper.js && node --check src/launch.js && node --check src/electron-main.cjs && node --check src/wrangler-runner.cjs && node --check scripts/build-mac-helper.mjs && node --check cloudflare/worker.js && node --check test/smoke.js",
+    "smoke": "node test/smoke.js"
+  },
+  "build": {
+    "appId": "com.triviaremote.app",
+    "productName": "Trivia Remote",
+    "files": [
+      "src/**/*",
+      "cloudflare/**/*",
+      "build/icon.png",
+      "build/icon.ico",
+      "build/mac-input-helper",
+      "package.json",
+      "node_modules/**/*"
+    ],
+    "asar": false,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "mac": {
+      "icon": "build/icon.png",
+      "category": "public.app-category.utilities",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "dmg": {
+      "artifactName": "Trivia Remote V2.4 Mac.${ext}"
+    },
+    "portable": {
+      "artifactName": "Trivia Remote V2.4.exe"
+    },
+    "nsis": {
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "wrangler": "^4.107.0"
+  },
+  "devDependencies": {
+    "electron": "^43.0.0",
+    "electron-builder": "^26.15.3",
+    "png-to-ico": "^3.0.1",
+    "sharp": "^0.35.3"
+  }
+}
