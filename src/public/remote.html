@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Trivia Remote</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body class="remote-page">
+    <main class="remote-shell" id="remoteShell">
+      <form class="pin-panel" id="pinPanel">
+        <img src="/icon.svg" alt="" class="pin-logo">
+        <h1>Pair Remote</h1>
+        <label>
+          <span>PIN</span>
+          <input id="pinInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+        </label>
+        <button type="submit">Pair</button>
+      </form>
+
+      <section class="remote-control" id="remoteControl" hidden>
+        <div class="remote-status" id="remoteStatus">Connecting</div>
+        <div class="remote-profile" id="basicProfile">
+          <div class="utility-strip" aria-label="Media controls">
+            <button data-command="fullscreen" aria-label="Enter fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            <button data-command="volumeDown" aria-label="Volume down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h4l5 4V5L8 9H4z"/><path d="M17 9a5 5 0 0 1 0 6"/></svg></button>
+            <button data-command="volumeUp" aria-label="Volume up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h4l5 4V5L8 9H4z"/><path d="M17 7a7 7 0 0 1 0 10"/><path d="M19.5 4.5a11 11 0 0 1 0 15"/></svg></button>
+            <button data-command="mute" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h4l5 4V5L8 9H4z"/><path d="m18 9 4 6"/><path d="m22 9-4 6"/></svg></button>
+            <button data-command="trackPrevious" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="m19 6-9 6 9 6z"/></svg></button>
+            <button data-command="playPause" aria-label="Play pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 9 7-9 7z"/><path d="M18 5v14"/><path d="M21 5v14"/></svg></button>
+            <button data-command="trackNext" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 9 6-9 6z"/><path d="M18 5v14"/></svg></button>
+          </div>
+          <div class="slide-grid">
+            <button class="slide-button previous" data-command="slidePrevious" aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+            <button class="slide-button next" data-command="slideNext" aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+          </div>
+        </div>
+
+        <div class="remote-profile keyboard-profile" id="keyboardProfile" hidden>
+          <div class="utility-strip keyboard-utility-strip" aria-label="Media controls">
+            <button data-command="fullscreen" aria-label="Enter fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+            <button data-command="volumeDown" aria-label="Volume down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h4l5 4V5L8 9H4z"/><path d="M17 9a5 5 0 0 1 0 6"/></svg></button>
+            <button data-command="volumeUp" aria-label="Volume up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h4l5 4V5L8 9H4z"/><path d="M17 7a7 7 0 0 1 0 10"/><path d="M19.5 4.5a11 11 0 0 1 0 15"/></svg></button>
+            <button data-command="mute" aria-label="Mute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15h4l5 4V5L8 9H4z"/><path d="m18 9 4 6"/><path d="m22 9-4 6"/></svg></button>
+            <button data-command="trackPrevious" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path d="m19 6-9 6 9 6z"/></svg></button>
+            <button data-command="playPause" aria-label="Play pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 9 7-9 7z"/><path d="M18 5v14"/><path d="M21 5v14"/></svg></button>
+            <button data-command="trackNext" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 6 9 6-9 6z"/><path d="M18 5v14"/></svg></button>
+          </div>
+          <div class="keyboard-board" aria-label="Keyboard controls">
+            <div class="shortcut-menu" id="shortcutMenu" hidden>
+              <button data-command="key:arrowleft">Left</button>
+              <button data-command="key:arrowright">Right</button>
+              <button data-command="key:arrowup">Up</button>
+              <button data-command="key:arrowdown">Down</button>
+              <button data-command="key:home">Home</button>
+              <button data-command="key:end">End</button>
+              <button data-command="key:ctrl+c">Copy</button>
+              <button data-command="key:ctrl+v">Paste</button>
+              <button data-command="key:ctrl+x">Cut</button>
+              <button data-command="key:ctrl+z">Undo</button>
+              <button data-command="key:ctrl+y">Redo</button>
+              <button data-command="key:ctrl+a">Select All</button>
+            </div>
+            <div class="keyboard-row utility-row">
+              <button class="key key-utility" data-command="key:escape">Esc</button>
+              <button class="key key-utility" data-command="key:tab">Tab</button>
+              <button class="key key-utility" data-modifier="ctrl">Ctrl</button>
+              <button class="key key-utility mac-command-key" data-modifier="command" hidden>Cmd</button>
+              <button class="key key-utility" data-modifier="alt">Alt</button>
+              <button class="key key-utility" data-command="key:enter">Enter</button>
+            </div>
+            <div class="keyboard-row number-row">
+              <button class="key" data-command="key:1">1</button>
+              <button class="key" data-command="key:2">2</button>
+              <button class="key" data-command="key:3">3</button>
+              <button class="key" data-command="key:4">4</button>
+              <button class="key" data-command="key:5">5</button>
+              <button class="key" data-command="key:6">6</button>
+              <button class="key" data-command="key:7">7</button>
+              <button class="key" data-command="key:8">8</button>
+              <button class="key" data-command="key:9">9</button>
+              <button class="key" data-command="key:0">0</button>
+            </div>
+            <div class="keyboard-row letter-row">
+              <button class="key" data-command="key:q">Q</button>
+              <button class="key" data-command="key:w">W</button>
+              <button class="key" data-command="key:e">E</button>
+              <button class="key" data-command="key:r">R</button>
+              <button class="key" data-command="key:t">T</button>
+              <button class="key" data-command="key:y">Y</button>
+              <button class="key" data-command="key:u">U</button>
+              <button class="key" data-command="key:i">I</button>
+              <button class="key" data-command="key:o">O</button>
+              <button class="key" data-command="key:p">P</button>
+            </div>
+            <div class="keyboard-row letter-row inset-row">
+              <button class="key" data-command="key:a">A</button>
+              <button class="key" data-command="key:s">S</button>
+              <button class="key" data-command="key:d">D</button>
+              <button class="key" data-command="key:f">F</button>
+              <button class="key" data-command="key:g">G</button>
+              <button class="key" data-command="key:h">H</button>
+              <button class="key" data-command="key:j">J</button>
+              <button class="key" data-command="key:k">K</button>
+              <button class="key" data-command="key:l">L</button>
+            </div>
+            <div class="keyboard-row letter-row">
+              <button class="key key-wide" data-modifier="shift">Shift</button>
+              <button class="key" data-command="key:z">Z</button>
+              <button class="key" data-command="key:x">X</button>
+              <button class="key" data-command="key:c">C</button>
+              <button class="key" data-command="key:v">V</button>
+              <button class="key" data-command="key:b">B</button>
+              <button class="key" data-command="key:n">N</button>
+              <button class="key" data-command="key:m">M</button>
+              <button class="key key-wide" data-command="key:backspace">Bksp</button>
+            </div>
+            <div class="keyboard-row bottom-row">
+              <button class="key key-utility" data-command="key:comma">,</button>
+              <button class="key key-space" data-command="key:space">Space</button>
+              <button class="key key-utility" data-command="key:period">.</button>
+              <button class="key key-utility shortcut-toggle" data-shortcuts-toggle="true">Shortcuts</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="remote-profile custom-profile" id="customProfile" hidden>
+          <div class="custom-remote-grid" id="customRemoteGrid"></div>
+        </div>
+
+        <div class="toast" id="toast" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script src="/remote.js"></script>
+  </body>
+</html>

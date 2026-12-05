@@ -1,0 +1,24 @@
+name = "trivia-remote-relay-dev"
+main = "./worker.js"
+compatibility_date = "2026-07-04"
+
+[[durable_objects.bindings]]
+name = "SESSIONS"
+class_name = "TriviaSession"
+
+[[durable_objects.bindings]]
+name = "JOIN_DIRECTORY"
+class_name = "JoinDirectory"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["TriviaSession"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["JoinDirectory"]
+
+[assets]
+directory = "../src/public/"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/remote", "/"]
