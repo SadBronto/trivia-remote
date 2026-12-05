@@ -41,6 +41,8 @@ jobs:
           npm run smoke
 
       - name: Build Mac package
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: npm run build:mac -- --${{ matrix.arch }}
 
       - name: Upload Mac artifacts
