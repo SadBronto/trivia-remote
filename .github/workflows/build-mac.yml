@@ -49,6 +49,14 @@ jobs:
           set -o pipefail
           npm run build:mac -- --${{ matrix.arch }} --publish never 2>&1 | tee "build-mac-${{ matrix.arch }}.log"
 
+      - name: Give artifacts architecture-specific names
+        if: steps.package.outcome == 'success'
+        run: |
+          dmg=$(find dist -maxdepth 1 -name '*.dmg' -print -quit)
+          zip=$(find dist -maxdepth 1 -name '*.zip' -print -quit)
+          mv "$dmg" "dist/Trivia Remote V3 Mac-${{ matrix.arch }}.dmg"
+          mv "$zip" "dist/Trivia Remote V3 Mac-${{ matrix.arch }}.zip"
+
       - name: Report Mac packaging failure
         if: steps.package.outcome == 'failure'
         run: |
@@ -66,3 +74,27 @@ jobs:
             dist/*.zip
           if-no-files-found: error
           retention-days: 14
+
+  release:
+    name: Publish Mac Release Assets
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build-mac
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download Mac artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: trivia-remote-v3-mac-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" release-assets/* \
+            --title "Trivia Remote V3 Mac" \
+            --notes "Unsigned Trivia Remote V3 Mac builds. macOS may require Open Anyway and Accessibility permission." \
+            --latest=false
