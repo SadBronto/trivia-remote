@@ -47,7 +47,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
           set -o pipefail
-          npm run build:mac -- --${{ matrix.arch }} 2>&1 | tee "build-mac-${{ matrix.arch }}.log"
+          npm run build:mac -- --${{ matrix.arch }} --publish never 2>&1 | tee "build-mac-${{ matrix.arch }}.log"
 
       - name: Report Mac packaging failure
         if: steps.package.outcome == 'failure'
