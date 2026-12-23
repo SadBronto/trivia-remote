@@ -712,6 +712,23 @@ async function testRelay(relayUrl, { attempts = 8, delayMs = 1500 } = {}) {
             throw new Error(session.error || `Session test returned ${sessionResponse.status}`);
           }
 
+          // Health and API checks can pass even when the worker's static remote
+          // route is stale and redirects back to itself. Verify the page the QR
+          // code will actually open before accepting this relay.
+          const remotePageResponse = await fetch(
+            `${relayUrl}/remote?session=${encodeURIComponent(session.id)}`,
+            { redirect: "manual", headers: { accept: "text/html" } }
+          );
+          const remotePage = await remotePageResponse.text();
+          if (remotePageResponse.status !== 200 || !/text\/html/i.test(remotePageResponse.headers.get("content-type") || "") || !remotePage.includes('id="pinPanel"')) {
+            const location = remotePageResponse.headers.get("location");
+            throw new Error(
+              location
+                ? `Relay phone page redirected to ${location} instead of loading.`
+                : `Relay phone page returned ${remotePageResponse.status} instead of a usable page.`
+            );
+          }
+
           const commandResponse = await fetch(
             `${relayUrl}/api/sessions/${encodeURIComponent(session.id)}/commands?pin=${encodeURIComponent(session.pin)}`,
             {
@@ -739,7 +756,7 @@ async function testRelay(relayUrl, { attempts = 8, delayMs = 1500 } = {}) {
           return {
             ok: true,
             status: response.status,
-            data: { health: data, session: true, command: true, delivery: true },
+            data: { health: data, session: true, remotePage: true, command: true, delivery: true },
             attempts: attempt
           };
         }

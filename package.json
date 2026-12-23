@@ -1,6 +1,6 @@
 {
   "name": "trivia-remote",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "A phone remote for trivia show computers.",
   "author": "Third Degree Entertainment",
   "private": true,
