@@ -2,6 +2,9 @@ const { app, BrowserWindow, Menu, Tray, nativeImage, shell, dialog } = require("
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
+const updateFeedUrl = "https://api.github.com/repos/SadBronto/trivia-remote/releases/latest";
+const releasePageUrl = "https://github.com/SadBronto/trivia-remote/releases/latest";
+
 const appIconPath = path.join(__dirname, "..", "build", "icon.png");
 
 let mainWindow = null;
@@ -9,6 +12,63 @@ let tray = null;
 let serverModule = null;
 let hostUrl = "";
 let quitting = false;
+let updateCheckInProgress = false;
+
+function versionParts(value) {
+  const match = String(value || "").match(/(\d+)\.(\d+)\.(\d+)/);
+  return match ? match.slice(1).map(Number) : [0, 0, 0];
+}
+
+function isNewerVersion(candidate, current) {
+  const next = versionParts(candidate);
+  const installed = versionParts(current);
+  for (let index = 0; index < next.length; index += 1) {
+    if (next[index] > installed[index]) return true;
+    if (next[index] < installed[index]) return false;
+  }
+  return false;
+}
+
+async function checkForUpdates({ quiet = false } = {}) {
+  if (updateCheckInProgress || !app.isPackaged) return;
+  updateCheckInProgress = true;
+
+  try {
+    const response = await fetch(updateFeedUrl, {
+      headers: { accept: "application/vnd.github+json", "user-agent": "Trivia-Remote" }
+    });
+    if (!response.ok) throw new Error(`Update check returned ${response.status}`);
+    const release = await response.json();
+    const latest = String(release.tag_name || "").replace(/^v/, "");
+
+    if (!isNewerVersion(latest, app.getVersion())) {
+      if (!quiet) await dialog.showMessageBox({ type: "info", title: "Trivia Remote", message: "Trivia Remote is up to date." });
+      return;
+    }
+
+    const result = await dialog.showMessageBox({
+      type: "info",
+      title: "Trivia Remote update available",
+      message: `Trivia Remote ${latest} is available.`,
+      detail: "Open the download page to install the update. Your current version will remain available until you install the new one.",
+      buttons: ["Download Update", "Later"],
+      defaultId: 0,
+      cancelId: 1
+    });
+    if (result.response === 0) shell.openExternal(release.html_url || releasePageUrl);
+  } catch (error) {
+    if (!quiet) {
+      await dialog.showMessageBox({
+        type: "warning",
+        title: "Update check failed",
+        message: "Trivia Remote could not check for updates.",
+        detail: error.message || String(error)
+      });
+    }
+  } finally {
+    updateCheckInProgress = false;
+  }
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -51,6 +111,10 @@ function createTray() {
         label: "Open Remote Host Page",
         click: () => shell.openExternal(hostUrl)
       },
+      {
+        label: "Check for Updates",
+        click: () => checkForUpdates()
+      },
       { type: "separator" },
       {
         label: "Close",
@@ -91,6 +155,7 @@ app.whenReady().then(async () => {
     await startServer();
     createTray();
     createWindow();
+    setTimeout(() => checkForUpdates({ quiet: true }), 8000);
   } catch (error) {
     console.error(error);
     dialog.showErrorBox("Trivia Remote could not start", error.message || String(error));
