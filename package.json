@@ -1,6 +1,6 @@
 {
   "name": "trivia-remote",
-  "version": "3.0.2",
+  "version": "3.0.3",
   "description": "A phone remote for trivia show computers.",
   "author": "Third Degree Entertainment",
   "private": true,
@@ -55,12 +55,13 @@
       ]
     },
     "dmg": {
-      "artifactName": "Trivia Remote V3 Mac.${ext}"
+      "artifactName": "Trivia Remote ${version} Mac.${ext}"
     },
     "portable": {
-      "artifactName": "Trivia Remote V3.exe"
+      "artifactName": "Trivia Remote ${version}.exe"
     },
     "nsis": {
+      "artifactName": "Trivia Remote ${version} Setup.${ext}",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico"
     }
