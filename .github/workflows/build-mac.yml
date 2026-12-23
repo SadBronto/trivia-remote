@@ -78,7 +78,7 @@ jobs:
 
   release:
     name: Publish Mac Release Assets
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ always() && startsWith(github.ref, 'refs/tags/v') }}
     needs: build-mac
     runs-on: ubuntu-latest
     permissions:
@@ -91,10 +91,13 @@ jobs:
           path: release-assets
           merge-multiple: true
 
+      - name: List available release files
+        run: find release-assets -type f -maxdepth 2 -print
+
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          name: Trivia Remote V3 Mac
-          body: Unsigned Trivia Remote V3 Mac builds. macOS may require Open Anyway and Accessibility permission.
+          name: Trivia Remote ${{ github.ref_name }}
+          body: Unsigned Trivia Remote Mac builds. macOS may require Open Anyway and Accessibility permission.
           files: release-assets/**/*
