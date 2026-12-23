@@ -91,11 +91,9 @@ jobs:
           merge-multiple: true
 
       - name: Create GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          find release-assets -type f -maxdepth 2 -print
-          gh release create "$GITHUB_REF_NAME" \
-            --title "Trivia Remote V3 Mac" \
-            --notes "Unsigned Trivia Remote V3 Mac builds. macOS may require Open Anyway and Accessibility permission."
-          gh release upload "$GITHUB_REF_NAME" release-assets/*.dmg release-assets/*.zip
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Trivia Remote V3 Mac
+          body: Unsigned Trivia Remote V3 Mac builds. macOS may require Open Anyway and Accessibility permission.
+          files: release-assets/**/*
